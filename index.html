@@ -305,6 +305,13 @@ nav a{font-size:20px;color:var(--navy)}nav a:hover{color:#0084c2}.nav-cta{font-s
 .photo-labels{position:absolute;left:28%;width:48%;bottom:9%;display:grid;grid-template-columns:repeat(4,1fr);align-items:start;color:#fff;text-align:center;font:600 1.28vw/1.15 Barlow,Arial,sans-serif;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 .photo-labels svg{display:block;margin:0 auto .4vw;width:3.3vw;height:3.3vw;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}
 @media(max-width:760px){.photo-box{position:relative;width:100%;order:2}.photo-labels{left:13%;width:70%;font-size:11.5px;bottom:11%}.photo-labels svg{width:30px;height:30px;margin-bottom:3px}}
+/* larger logo */
+header .bar>a .brand{width:clamp(225px,19vw,320px);max-width:none;height:96px;object-fit:contain;object-position:left center}
+header .bar,header .nav-cta{min-height:100px}
+.flogo{height:100px;max-width:300px}
+header .bar>a .wordmark{font-size:44px}header .bar>a .wordmark>b{font-size:64px}header .bar>a .wordmark small{font-size:16px}
+@media(max-width:760px){header .bar>a .brand{width:240px;height:72px}header .bar{min-height:82px}header .bar>a .wordmark{font-size:34px}header .bar>a .wordmark>b{font-size:50px}header .bar>a .wordmark small{font-size:12px}}
+header .bar>a .wordmark{white-space:nowrap;font-size:36px}header .bar>a .wordmark>b{font-size:54px}header .bar>a .wordmark small{font-size:13px}
 </style>
 </head>
 <body>
