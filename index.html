@@ -312,6 +312,20 @@ header .bar,header .nav-cta{min-height:100px}
 header .bar>a .wordmark{font-size:44px}header .bar>a .wordmark>b{font-size:64px}header .bar>a .wordmark small{font-size:16px}
 @media(max-width:760px){header .bar>a .brand{width:240px;height:72px}header .bar{min-height:82px}header .bar>a .wordmark{font-size:34px}header .bar>a .wordmark>b{font-size:50px}header .bar>a .wordmark small{font-size:12px}}
 header .bar>a .wordmark{white-space:nowrap;font-size:36px}header .bar>a .wordmark>b{font-size:54px}header .bar>a .wordmark small{font-size:13px}
+/* logo zoomed further */
+header .bar>a .brand{width:clamp(295px,23.5vw,440px);height:128px}
+header .bar,header .nav-cta{min-height:116px}
+header .bar{padding-left:16px;gap:12px}
+.flogo{width:290px;max-width:100%;height:110px;object-fit:contain;object-position:left center}
+@media(min-width:1200px) and (max-width:1699px){header nav{gap:1.35vw}header nav a{font-size:clamp(16px,1.28vw,20px)}header .nav-cta{font-size:clamp(16px,1.25vw,19px);padding:0 14px 0 30px;gap:6px}}
+@media(max-width:760px){header .bar>a .brand{width:min(285px,72vw);height:92px}header .bar{min-height:96px;padding-left:10px}}
+/* logo, one more step up */
+header .bar>a{flex:none}
+header .bar>a .brand{width:clamp(325px,26vw,490px);height:142px}
+header .bar,header .nav-cta{min-height:126px}
+header .bar{padding-left:12px}
+@media(min-width:1200px) and (max-width:1699px){header nav{gap:1.1vw}header nav a{font-size:clamp(15.5px,1.22vw,19px)}header .nav-cta{font-size:clamp(15.5px,1.18vw,18px);padding:0 10px 0 28px}}
+@media(max-width:760px){header .bar>a .brand{width:min(310px,77vw);height:100px}header .bar{min-height:104px;padding-left:8px;gap:4px}#navToggle{padding:0 14px}}
 </style>
 </head>
 <body>
