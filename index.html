@@ -236,6 +236,50 @@ input,textarea{width:100%;padding:11px;border:1px solid #bcc4cc;font:16px Barlow
 @media(max-width:600px){.deals{grid-template-columns:1fr 1fr}.deal:last-child{grid-column:1/-1}}
 .offers .offer{display:inline-flex;align-items:center;gap:14px;padding:10px 18px;border-left:5px solid var(--blue);font-size:14px;line-height:1.4}.offer b{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--blue)}
 .deal{min-height:232px;padding-bottom:60px}
+
+/* ===== colour theme, based on the logo's navy and copper ===== */
+:root{--navy:#233866;--navy-d:#14224a;--copper:#b5673a;--teal:#0f8f8a}
+/* hero */
+.hero{background:linear-gradient(125deg,#14224a,#2b4478)}
+.hero h1 .h{color:#d9895a}.tag{color:#e8eefb}.tag em{color:#4cc6ff}
+.call{color:var(--navy-d)}
+/* services */
+#services{background:linear-gradient(#fff 30%,#eaf4fc)}
+.intro h2{color:var(--navy)}.intro .rule{background:var(--copper)}
+.card{--c:#b5673a;background:linear-gradient(#fdf0e8,#fae3d5)}
+.card:nth-of-type(2){--c:#0084c2;background:linear-gradient(#e6f6fe,#d3eefc)}
+.card:nth-of-type(3){--c:#233866;background:linear-gradient(#edf0fa,#dee4f5)}
+.card:nth-of-type(4){--c:#0f8f8a;background:linear-gradient(#e7f7f4,#d5f0ec)}
+.card:hover{background:#fff}.cicon,.card .go{color:var(--c);stroke:var(--c)}.card h3{color:var(--c)}
+/* contact strip */
+.strip{background:linear-gradient(100deg,#8f4b27,#a95d33);color:#fff;border:0}
+.strip .ico{stroke:#fff}.callbox,.hours span{border-color:rgba(255,255,255,.35)}.where a,.text{color:#fff;text-decoration:underline}
+/* offers: navy backdrop, white cards, blue text */
+.offers{background:linear-gradient(135deg,#14224a,#233866)}
+.deal{background:#fff;border-color:#00aeef;color:#0077a8;box-shadow:0 8px 22px rgba(0,0,0,.18)}
+.deal small,.deal b{color:#009ddb}.deal strong,.deal em{color:#0077a8}.deal i{background:#00aeef}
+.offers .offer{background:#fff;color:#0077a8}.offers .offer b{color:#009ddb}
+/* financing */
+.finance{background:linear-gradient(100deg,#006f9f,#0f827d);color:#fff}
+.finance .btn{background:#fff;color:var(--navy-d)}
+/* about */
+#about{background:#fbf4ee}#about h2{color:var(--navy)}#about .rule{background:var(--copper)}
+#about .btn-line{border-color:var(--copper);background:var(--copper);color:#fff}
+.photo span{background:var(--copper);color:#fff}
+/* the Holden standard */
+.checks{counter-reset:none}
+#standard{background:linear-gradient(160deg,#e6f6f4,#e8f1fc)}#standard h2{color:var(--navy)}#standard .rule{background:var(--teal)}
+.checks li{--c:#b5673a;border:0;border-top:4px solid var(--c);box-shadow:0 8px 20px rgba(35,56,102,.08);color:var(--navy)}
+.checks li:before{content:"\2713";color:var(--c);margin-right:10px;font-weight:900}
+.checks li:nth-child(3n+2){--c:#0084c2}.checks li:nth-child(3n){--c:#0f8f8a}
+/* lower page */
+#areas h2{color:var(--navy)}#areas .rule{background:var(--copper)}
+.areas li{background:#eef3fb;border-color:#d5dfef;color:var(--navy)}
+.schedule{background:linear-gradient(135deg,#14224a,#233866)}
+/* light footer so the transparent logo shows in its own colours */
+footer{background:#f6f8fc;color:#3a4660;border-top:5px solid var(--copper)}
+footer h3{color:var(--navy)}footer a:hover{color:#0077a8}.copyright{border-color:#d9e0ec}
+.flogo{background:transparent;padding:0;height:84px;margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -316,7 +360,7 @@ input,textarea{width:100%;padding:11px;border:1px solid #bcc4cc;font:16px Barlow
  </div>
 </section>
 
-<section class="pad gray">
+<section class="pad" id="standard">
  <div class="wrap center">
   <h2>The Holden Standard</h2><div class="rule"></div>
   <ul class="checks"><li>Up-Front Pricing</li><li>Trusted Employees</li><li>Professional Team</li><li>Property Protection</li><li>Cleaner Than We Found It</li><li>One-Year Guarantee</li></ul>
