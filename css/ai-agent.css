@@ -182,3 +182,27 @@
 .holden-ai-input-area input{min-width:0;font-size:16px;width:auto;margin:0}
 @media(max-width:760px){.holden-ai-toggle{bottom:68px}.holden-ai-panel{bottom:136px;height:calc(100vh - 150px);height:calc(100dvh - 150px)}}
 .holden-ai-pic{height:96px;object-fit:contain;background:#f3f7fb}
+
+/* ===== red / navy chat theme ===== */
+.holden-ai-toggle{width:108px;height:108px;padding:0;border:0;border-radius:0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50.0 0.0L60.0 6.1L71.7 5.0L78.1 14.8L89.1 18.8L90.5 30.5L98.7 38.9L95.0 50.0L98.7 61.1L90.5 69.5L89.1 81.2L78.1 85.2L71.7 95.0L60.0 93.9L50.0 100.0L40.0 93.9L28.3 95.0L21.9 85.2L10.9 81.2L9.5 69.5L1.3 61.1L5.0 50.0L1.3 38.9L9.5 30.5L10.9 18.8L21.9 14.8L28.3 5.0L40.0 6.1Z' fill='%23e3222e' stroke='%23fff' stroke-width='2.5' stroke-linejoin='round'/><circle cx='50' cy='50' r='40' fill='none' stroke='%23fff' stroke-opacity='.45' stroke-width='1.2' stroke-dasharray='2 2.5'/></svg>") center/100% 100% no-repeat;box-shadow:none;filter:drop-shadow(0 8px 14px rgba(16,37,66,.35));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:visible;transform:rotate(-6deg)}
+.holden-ai-toggle:hover{transform:rotate(-6deg) scale(1.07);box-shadow:none}
+.holden-ai-toggle img{width:22px;height:22px;border:1.5px solid #fff;background:#fff}
+.holden-ai-toggle-text{display:block;width:70px;color:#fff;font:900 20px/.95 'Barlow Condensed',Montserrat,Arial,sans-serif;font-style:italic;text-transform:uppercase;text-align:center;white-space:normal;letter-spacing:.01em;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.holden-ai-header{background:#102542;border-bottom:5px solid #e3222e}
+.holden-ai-header img{border-color:#e3222e;background:#fff}
+.holden-ai-msg.bot{background:#e5e8ee;border:0;color:#102542}
+.holden-ai-msg.user,.holden-ai-input-area button,.holden-ai-actions>.main{background:#e3222e;border-color:#e3222e;color:#fff}
+.holden-ai-msg a,.holden-ai-msg li b{color:#c8141f}
+.holden-ai-messages{background:#fff}
+.holden-ai-quick button,.holden-ai-actions>*{border:2px solid #e3222e;color:#102542;background:#fff}
+.holden-ai-quick button:hover{background:#e3222e;color:#fff;border-color:#e3222e}
+.holden-ai-actions>.main{color:#fff}
+.holden-ai-cards button{border:1.5px solid #cfd6e2;border-radius:12px;box-shadow:0 2px 5px rgba(16,37,66,.1);font-size:12.5px;font-weight:700}
+.holden-ai-cards button:hover{border-color:#e3222e}
+.holden-ai-input-area input:focus{border-color:#e3222e}
+.holden-ai-input-area button:hover{background:#c8141f}
+.holden-ai-pic{background:#e4ebf5}
+/* scrolling stays inside the chat */
+.holden-ai-panel,.holden-ai-messages,.holden-ai-quick{overscroll-behavior:contain}
+.holden-ai-panel{touch-action:pan-y}.holden-ai-quick{touch-action:pan-x}
+@media(max-width:760px){.holden-ai-toggle{width:92px;height:92px;bottom:64px;right:10px}.holden-ai-toggle-text{font-size:17px;width:60px}}

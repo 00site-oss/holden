@@ -32,7 +32,7 @@
     var row = el('div', 'holden-ai-cards');
     H.categories.forEach(function (c) {
       var b = el('button'); b.type = 'button';
-      var i = el('img'); i.src = c.image; i.alt = ''; b.appendChild(i); b.appendChild(el('span', '', c.name));
+      var i = el('img'); i.src = c.image.replace('images/', 'images/chat-'); i.alt = ''; b.appendChild(i); b.appendChild(el('span', '', c.name));
       b.onclick = function () { ask(c.name, function () { showPrices(c.key) }) };
       row.appendChild(b);
     });
@@ -143,6 +143,30 @@
       b.onclick = function () { ask(x[0], topics[x[1]]) };
       quick.appendChild(b);
     });
+
+    /* the page behind never scrolls while the chat is open */
+    var lockY = 0, startY = 0;
+    function lock(on) {
+      var b = document.body;
+      if (on) { lockY = window.scrollY; b.style.position = 'fixed'; b.style.top = -lockY + 'px'; b.style.width = '100%'; }
+      else if (b.style.position === 'fixed') { b.style.position = ''; b.style.top = ''; b.style.width = ''; window.scrollTo({ top: lockY, behavior: 'instant' }); }
+    }
+    function room(target, dy) {
+      for (var n = target; n && n !== panel; n = n.parentNode) {
+        if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) {
+          if (dy < 0 && n.scrollTop > 0) return true;
+          if (dy > 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) return true;
+        }
+      }
+      return false;
+    }
+    panel.addEventListener('wheel', function (e) { if (e.deltaY && !room(e.target, e.deltaY)) e.preventDefault(); }, { passive: false });
+    panel.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+    panel.addEventListener('touchmove', function (e) {
+      var dy = startY - e.touches[0].clientY;
+      if (Math.abs(dy) > 0 && !room(e.target, dy)) e.preventDefault();
+    }, { passive: false });
+    new MutationObserver(function () { lock(panel.classList.contains('open')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
     toggle.onclick = function () {
       panel.classList.toggle('open');
