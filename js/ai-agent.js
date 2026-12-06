@@ -28,7 +28,14 @@
   var textBtn = { label: 'Send a Text', href: H.sms };
   function cat(key) { return H.categories.filter(function (c) { return c.key === key })[0] }
 
-  function cards() {
+  /* the picture menu appears once per chat; later asks get a small pill row (or nothing) */
+  function cards(pills) {
+    if (log.querySelector('.holden-ai-cards')) {
+      if (!pills) return;
+      var pr = el('div', 'holden-ai-actions');
+      H.categories.forEach(function (c) { var b = el('button', '', c.name); b.type = 'button'; b.setAttribute('data-cat', c.key); pr.appendChild(b); });
+      log.appendChild(pr); return;
+    }
     var row = el('div', 'holden-ai-cards');
     H.categories.forEach(function (c) {
       var b = el('button'); b.type = 'button'; b.setAttribute('data-cat', c.key);
@@ -48,7 +55,7 @@
   }
 
   var topics = {
-    prices: function () { say('Pick a system to see its prices. Repairs, parts and new equipment are priced separately, and we tell you the price before work starts.'); cards() },
+    prices: function () { say('Pick a system to see its prices. Repairs, parts and new equipment are priced separately, and we tell you the price before work starts.'); cards(true) },
     offers: function () {
       say('<strong>Current offers</strong><ul><li><span>On-site estimate (no obligation)</span><b>Free</b></li><li><span>Tune-up &amp; maintenance</span><b>$89</b></li><li><span>Diagnostic</span><b>$89</b></li><li><span>One-year service plan (2 visits)</span><b>$165</b></li><li><span>Repair credit with new system install</span><b>Up to $500</b></li></ul><strong>Limited time:</strong> A/C, furnace &amp; heat pump professional maintenance <b>$89</b> (regularly $179).<br>Mention the offer when you call or book. ' + link('offers.html', 'See offers page'));
       actions([bookBtn('plan', 'Claim an Offer'), callBtn]);
@@ -63,7 +70,7 @@
     commercial: function () { showPrices('commercial') },
     air: function () { say('We offer whole-home air filtration, purification and humidity control for healthier indoor air.'); showPrices('air') },
     tuneup: function () { say('Seasonal tune-ups improve efficiency, extend equipment life and reduce the chance of mid-season breakdowns.'); showPrices('plan') },
-    install: function () { say('We handle load calculation, equipment selection and installation of high-efficiency furnaces, air conditioners and heat pumps. The on-site estimate is <b>free</b>, and there is up to a <b>$500 repair credit</b> with a new system install. Which system?'); cards() },
+    install: function () { say('We handle load calculation, equipment selection and installation of high-efficiency furnaces, air conditioners and heat pumps. The on-site estimate is <b>free</b>, and there is up to a <b>$500 repair credit</b> with a new system install. Which system?'); cards(true) },
     noheat: function () { say('Sorry you are without heat. Do you have a furnace or a heat pump? A diagnostic is <b>$89</b>. For the fastest help, call ' + call() + '.'); actions([bookBtn('furnace', 'Furnace'), bookBtn('heatpump', 'Heat Pump'), callBtn]) },
     gas: function () { say('<strong>Safety first.</strong> If you smell gas or a carbon monoxide alarm is sounding, leave the home now. Do not use switches or flames. From outside, call <a href="tel:911">911</a> or your gas utility. Call us after you are safe.') },
     hours: function () { say('<strong>Hours</strong><br>' + H.hours.join('<br>') + '<br>Same-day appointments are available in most of our service areas.'); actions([bookBtn(), callBtn]) },
