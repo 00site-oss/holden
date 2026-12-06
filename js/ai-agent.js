@@ -85,7 +85,7 @@
     about: function () { say('Holden Heating and Cooling was built by people who believe skilled trades create better homes and stronger communities. We serve the Portland metro and mid-Willamette Valley with heating, cooling, plumbing and electrical services. ' + link('about.html', 'About our team')) },
     trades: function () { say('Yes, we provide plumbing and electrical services too. Call ' + call() + ' to discuss your job.'); actions([callBtn, textBtn]) },
     contact: function () { say('Call or text ' + call() + '<br>Email ' + link('mailto:' + H.email, H.email) + '<br>' + link('contact.html', 'Contact page')); actions([bookBtn(), callBtn, textBtn]) },
-    schedule: function () { say('Choose your system, pick a service, then add your details. Opening the booking form now.'); actions([bookBtn(null, 'Open Booking Form'), callBtn]); book() }
+    schedule: function () { say('Happy to help you schedule. Tap the button when you are ready: choose your system, pick a service, then add your details.'); actions([bookBtn(null, 'Schedule Service'), callBtn]) }
   };
 
   /* first match wins */
@@ -182,7 +182,7 @@
 
     [['Schedule Service', 'schedule'], ['Prices', 'prices'], ['Offers', 'offers'], ['Services', 'services'], ['Hours', 'hours'], ['Service Areas', 'areas'], ['Financing', 'financing'], ['Guarantee', 'guarantee'], ['Contact', 'contact']].forEach(function (x) {
       var b = el('button', '', x[0]); b.type = 'button';
-      b.onclick = function () { ask(x[0], topics[x[1]]) };
+      b.onclick = function () { ask(x[0], topics[x[1]]); if (x[1] === 'schedule') book(); };
       quick.appendChild(b);
     });
 
