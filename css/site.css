@@ -305,3 +305,20 @@ a.tile{transition:.2s}a.tile:hover{transform:translateY(-4px)}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.page-hero{padding:28px 0 58px}.page-hero .swoosh{height:22px}}
 header nav a[aria-current]{color:#0084c2}
 .schedule .hero-cta{justify-content:center}
+
+/* ===== service areas city cards ===== */
+.cities{background:#f6f7fa}
+.cities-wrap{max-width:1318px;margin:auto;padding:0 24px}
+.city-intro{max-width:800px;margin-bottom:48px}
+.city-group+.city-group{margin-top:80px}
+.city-group{--bar:#ff7043}.city-group.valley{--bar:#42a5f5}
+.city-group h2{display:table;font:700 clamp(28px,3.6vw,49px)/1.15 Arimo,"Liberation Sans",Arial,Helvetica,sans-serif;color:#101c3d;margin-bottom:36px}
+.city-group h2:after{content:"";display:block;width:60%;height:7px;background:var(--bar);margin-top:2px}
+.city-group.valley h2:after{width:65.5%}
+.city-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:11px 13px}
+.city-grid li{--tint:#fff4ee;position:relative;display:flex;align-items:center;justify-content:center;min-height:45px;padding:8px 12px 8px 20px;background:var(--tint);border:1px solid #e5e7eb;border-radius:23px;color:#2d3748;font-size:19px;line-height:1.2;text-align:center}
+.city-grid li:before{content:"";position:absolute;left:-1px;top:-1px;bottom:-1px;width:7px;border-radius:4px;background:var(--bar)}
+.city-grid li:nth-child(6n+2){--tint:#fff8f0}.city-grid li:nth-child(6n+3){--tint:#eff8ff}.city-grid li:nth-child(6n+4){--tint:#f4f0ff}.city-grid li:nth-child(6n+5){--tint:#effff4}.city-grid li:nth-child(6n){--tint:#fff0f5}
+.city-note{margin-top:44px}
+@media(max-width:999px){.city-grid{grid-template-columns:repeat(3,1fr)}.city-group+.city-group{margin-top:56px}}
+@media(max-width:560px){.city-grid{grid-template-columns:1fr 1fr}.city-grid li{font-size:16px}}
