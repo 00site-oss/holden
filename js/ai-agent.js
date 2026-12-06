@@ -131,7 +131,7 @@
   function createWidget() {
     var toggle = el('button', 'holden-ai-toggle'); toggle.type = 'button';
     toggle.setAttribute('aria-label', 'Open Holden assistant');
-    toggle.innerHTML = '<img src="logo-circle.png" alt=""><span class="holden-ai-toggle-text">Let\'s Chat</span>';
+    toggle.innerHTML = '<img src="logo-circle.png" alt=""><span class="holden-ai-toggle-text">Lets<br>Chat</span>';
     panel = el('div', 'holden-ai-panel');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Holden assistant');
     panel.innerHTML = '<div class="holden-ai-header"><img src="logo-circle.png" alt=""><div><h4>Anna · Holden Assistant</h4><p>Automated help · Call ' + H.phone + '</p></div><button type="button" class="holden-ai-close" aria-label="Close chat">&times;</button></div><div class="holden-ai-messages" aria-live="polite"></div><div class="holden-ai-quick"></div><div class="holden-ai-input-area"><input type="text" aria-label="Your question" placeholder="Ask about prices, hours, your city…" autocomplete="off"><button type="button">Send</button></div>';

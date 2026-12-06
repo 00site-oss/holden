@@ -206,3 +206,11 @@
 .holden-ai-panel,.holden-ai-messages,.holden-ai-quick{overscroll-behavior:contain}
 .holden-ai-panel{touch-action:pan-y}.holden-ai-quick{touch-action:pan-x}
 @media(max-width:760px){.holden-ai-toggle{width:92px;height:92px;bottom:64px;right:10px}.holden-ai-toggle-text{font-size:17px;width:60px}}
+
+/* larger chat badge */
+.holden-ai-toggle{width:170px;height:170px;right:14px;bottom:10px;gap:0;transform:rotate(-4deg);transition:transform .2s}
+.holden-ai-toggle:hover{transform:rotate(-4deg) scale(1.06)}
+.holden-ai-toggle img{width:44px;height:44px;margin-bottom:-2px}
+.holden-ai-toggle-text{width:120px;font:900 34px/.9 'Barlow Condensed',Montserrat,Arial,sans-serif;font-style:italic;transform:rotate(-9deg);color:#fff;text-shadow:-2px -2px 0 #102542,2px -2px 0 #102542,-2px 2px 0 #102542,2px 2px 0 #102542,0 3px 0 #102542}
+.holden-ai-panel{bottom:150px;height:min(640px,calc(100vh - 170px))}
+@media(max-width:760px){.holden-ai-toggle{width:128px;height:128px;right:4px;bottom:60px}.holden-ai-toggle img{width:34px;height:34px}.holden-ai-toggle-text{font-size:26px;width:92px}.holden-ai-panel{bottom:176px;height:calc(100vh - 196px);height:calc(100dvh - 196px)}}
