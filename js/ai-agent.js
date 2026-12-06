@@ -128,13 +128,49 @@
     log.appendChild(mine); run(); scrollTo(mine);
   }
 
+  var chat = [], busy = false;
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function rich(s) {
+    return esc(s).replace(/(\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4})/g, function (m) { return '<a href="tel:+1' + m.replace(/\D/g, '') + '">' + m + '</a>'; })
+      .replace(/([\w.+-]+@callholden\.com)/g, '<a href="mailto:$1">$1</a>').replace(/\n+/g, '<br>');
+  }
+  function typing(on) {
+    var old = log.querySelector('.holden-ai-typing'); if (old) old.remove();
+    if (on) { var d = el('div', 'holden-ai-msg bot holden-ai-typing'); d.innerHTML = '<span></span><span></span><span></span>'; log.appendChild(d); log.scrollTop = log.scrollHeight; }
+  }
+  var keyOf = { ac: 1, furnace: 1, heatpump: 1, commercial: 1, air: 1, plan: 1 };
+  function aiAsk(text) {
+    chat.push({ role: 'user', content: text }); busy = true; typing(true);
+    var t0 = Date.now(), ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
+    fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: chat.slice(-16) }), signal: ctl.signal })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        if (!d.reply) throw new Error('empty');
+        var acts = [], txt = d.reply.replace(/\[\[(book|call|text)(?::(\w+))?\]\]/gi, function (_, k, v) { acts.push([k.toLowerCase(), v]); return ''; }).trim();
+        setTimeout(function () {
+          typing(false); busy = false;
+          chat.push({ role: 'assistant', content: txt });
+          var m = say(rich(txt));
+          var list = [];
+          acts.slice(0, 2).forEach(function (a) {
+            if (a[0] === 'book') list.push(bookBtn(keyOf[a[1]] ? a[1] : null, a[1] && cat(a[1]) ? 'Book ' + cat(a[1]).name : 'Schedule Service'));
+            else if (a[0] === 'call') list.push(callBtn); else list.push(textBtn);
+          });
+          if (list.length) actions(list);
+          scrollTo(m);
+        }, Math.max(0, 650 - (Date.now() - t0)));
+      })
+      .catch(function () { typing(false); busy = false; chat.pop(); reply(text); })
+      .then(function () { clearTimeout(to); });
+  }
+
   function createWidget() {
     var toggle = el('button', 'holden-ai-toggle'); toggle.type = 'button';
     toggle.setAttribute('aria-label', 'Open Holden assistant');
     toggle.innerHTML = '<img src="logo-circle.png" alt=""><span class="holden-ai-toggle-text">Lets<br>Chat</span>';
     panel = el('div', 'holden-ai-panel');
     panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Holden assistant');
-    panel.innerHTML = '<div class="holden-ai-header"><img src="logo-circle.png" alt=""><div><h4>Anna · Holden Assistant</h4><p>Automated help · Call ' + H.phone + '</p></div><button type="button" class="holden-ai-close" aria-label="Close chat">&times;</button></div><div class="holden-ai-messages" aria-live="polite"></div><div class="holden-ai-quick"></div><div class="holden-ai-input-area"><input type="text" aria-label="Your question" placeholder="Ask about prices, hours, your city…" autocomplete="off"><button type="button">Send</button></div>';
+    panel.innerHTML = '<div class="holden-ai-header"><div class="holden-ai-avatar"><img src="logo-circle.png" alt=""><i></i></div><div class="holden-ai-who"><h4>Anna</h4><p>Holden · Online now</p></div><button type="button" class="holden-ai-leavebtn">Leave chat</button><button type="button" class="holden-ai-close" aria-label="Minimize chat">&times;</button></div><div class="holden-ai-messages" aria-live="polite"></div><div class="holden-ai-quick"></div><div class="holden-ai-input-area"><input type="text" aria-label="Message Anna" placeholder="Text Anna…" autocomplete="off" maxlength="500"><button type="button" class="holden-ai-send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 20 4l-6.5 16-2.8-6.7z" fill="currentColor"/></svg></button></div><div class="holden-ai-leave" hidden><div><strong>Leave this chat?</strong><p>Your conversation will be cleared.</p><div class="holden-ai-actions"><button type="button" class="main" data-leave>Leave chat</button><button type="button" data-stay>Stay</button></div></div></div>';
     document.body.appendChild(toggle); document.body.appendChild(panel);
     log = panel.querySelector('.holden-ai-messages'); quick = panel.querySelector('.holden-ai-quick'); input = panel.querySelector('input');
 
@@ -168,17 +204,30 @@
     }, { passive: false });
     new MutationObserver(function () { lock(panel.classList.contains('open')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
-    toggle.onclick = function () {
-      panel.classList.toggle('open');
-      if (panel.classList.contains('open') && !log.children.length) {
-        say("Hi, I'm Anna, Holden's automated assistant. Pick your system to see prices and book, or type a question.");
+    var leave = panel.querySelector('.holden-ai-leave');
+    function openChat() {
+      panel.classList.add('open'); toggle.classList.add('hidden');
+      if (!log.children.length) {
+        say("Hi, I'm Anna, Holden's assistant. Ask me anything, or pick your system below to see prices and book.");
         cards();
       }
-    };
-    panel.querySelector('.holden-ai-close').onclick = function () { panel.classList.remove('open') };
-    function send() { var t = input.value.trim(); if (!t) return; input.value = ''; ask(t, function () { reply(t) }) }
-    panel.querySelector('.holden-ai-input-area button').onclick = send;
-    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send() });
+      setTimeout(function () { input.focus({ preventScroll: true }); }, 250);
+    }
+    function minimize() { leave.hidden = true; panel.classList.remove('open'); toggle.classList.remove('hidden'); toggle.focus({ preventScroll: true }); }
+    function reset() { log.textContent = ''; chat = []; busy = false; input.value = ''; leave.hidden = true; }
+    toggle.onclick = openChat;
+    panel.querySelector('.holden-ai-close').onclick = minimize;
+    panel.querySelector('.holden-ai-leavebtn').onclick = function () { leave.hidden = false; };
+    leave.querySelector('[data-stay]').onclick = function () { leave.hidden = true; input.focus({ preventScroll: true }); };
+    leave.querySelector('[data-leave]').onclick = function () { reset(); minimize(); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && panel.classList.contains('open')) minimize(); });
+    window.HoldenChat = { open: openChat, close: minimize };
+    function send() {
+      var txt = input.value.trim(); if (!txt || busy) return; input.value = '';
+      ask(txt, function () { aiAsk(txt); });
+    }
+    panel.querySelector('.holden-ai-send').onclick = send;
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createWidget);

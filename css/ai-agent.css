@@ -214,3 +214,55 @@
 .holden-ai-toggle-text{width:120px;font:900 34px/.9 'Barlow Condensed',Montserrat,Arial,sans-serif;font-style:italic;transform:rotate(-9deg);color:#fff;text-shadow:-2px -2px 0 #102542,2px -2px 0 #102542,-2px 2px 0 #102542,2px 2px 0 #102542,0 3px 0 #102542}
 .holden-ai-panel{bottom:150px;height:min(640px,calc(100vh - 170px))}
 @media(max-width:760px){.holden-ai-toggle{width:128px;height:128px;right:4px;bottom:60px}.holden-ai-toggle img{width:34px;height:34px}.holden-ai-toggle-text{font-size:26px;width:92px}.holden-ai-panel{bottom:176px;height:calc(100vh - 196px);height:calc(100dvh - 196px)}}
+
+/* ===== chat v3: cooler look ===== */
+.holden-ai-toggle.hidden{display:none}
+.holden-ai-panel{bottom:22px;right:22px;width:min(410px,calc(100vw - 28px));height:min(680px,calc(100vh - 44px));border:0;border-radius:26px;background:#fff;box-shadow:0 30px 80px rgba(10,22,48,.35),0 0 0 1px rgba(16,37,66,.08);opacity:0;transform:translateY(24px) scale(.97);transform-origin:100% 100%;pointer-events:none;display:flex;visibility:hidden;transition:opacity .22s,transform .25s cubic-bezier(.2,.9,.3,1.2),visibility 0s .25s}
+.holden-ai-panel.open{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .22s,transform .25s cubic-bezier(.2,.9,.3,1.2)}
+.holden-ai-header{position:relative;gap:12px;padding:16px 14px 18px 16px;border:0;background:radial-gradient(120% 160% at 0 0,#26457f 0,#102542 55%,#0b1a33 100%)}
+.holden-ai-header:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#e3222e,#ff6a4d,#e3222e)}
+.holden-ai-avatar{position:relative;flex:none}
+.holden-ai-avatar img{display:block;width:46px;height:46px;border:2px solid #fff;border-radius:50%;background:#fff}
+.holden-ai-avatar i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#2ee66b;border:2px solid #102542;animation:hping 2s infinite}
+@keyframes hping{0%{box-shadow:0 0 0 0 rgba(46,230,107,.6)}70%,100%{box-shadow:0 0 0 8px rgba(46,230,107,0)}}
+.holden-ai-who{min-width:0}
+.holden-ai-who h4{margin:0;font:800 19px/1.1 Inter,system-ui,sans-serif;color:#fff}
+.holden-ai-who p{margin:3px 0 0;font-size:12.5px;color:#b9cdf0;opacity:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.holden-ai-leavebtn{margin-left:auto;flex:none;padding:7px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;font:700 12.5px Inter,system-ui,sans-serif;cursor:pointer;transition:.15s}
+.holden-ai-leavebtn:hover{background:#e3222e;border-color:#e3222e}
+.holden-ai-close{margin-left:0;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.12);font-size:22px;display:grid;place-items:center;transition:.15s}
+.holden-ai-close:hover{background:rgba(255,255,255,.25)}
+.holden-ai-messages{padding:18px 14px;gap:12px;background:linear-gradient(#f7f9fd,#fff 40%);scroll-behavior:smooth}
+.holden-ai-msg{font-size:15px;line-height:1.45;border-radius:20px;padding:11px 15px;animation:hpop .28s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes hpop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.holden-ai-msg.bot{position:relative;margin-left:34px;max-width:calc(100% - 44px);border-bottom-left-radius:6px;background:#eaeef5;box-shadow:0 1px 2px rgba(16,37,66,.06)}
+.holden-ai-msg.bot:before{content:"";position:absolute;left:-34px;bottom:0;width:26px;height:26px;border-radius:50%;background:#fff url(../logo-circle.png) center/cover;box-shadow:0 0 0 1.5px #d4dcea}
+.holden-ai-msg.user{background:linear-gradient(135deg,#f0303c,#d4151f);border-bottom-right-radius:6px;box-shadow:0 4px 12px rgba(227,34,46,.28)}
+.holden-ai-typing{display:flex;gap:5px;align-items:center;padding:15px 16px}
+.holden-ai-typing span{width:8px;height:8px;border-radius:50%;background:#7b8ba8;animation:hdot 1.1s infinite}
+.holden-ai-typing span:nth-child(2){animation-delay:.18s}.holden-ai-typing span:nth-child(3){animation-delay:.36s}
+@keyframes hdot{0%,60%,100%{transform:translateY(0);opacity:.45}30%{transform:translateY(-6px);opacity:1}}
+.holden-ai-cards{margin-left:34px;animation:hpop .3s both}
+.holden-ai-cards button{border-radius:14px;transition:.18s}
+.holden-ai-cards button:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(16,37,66,.18)}
+.holden-ai-actions{margin-left:34px;animation:hpop .3s both}
+.holden-ai-quick{padding:10px 12px;background:#fff;border-top:1px solid #edf0f6;scrollbar-width:none}
+.holden-ai-quick::-webkit-scrollbar{display:none}
+.holden-ai-quick button{border:1.5px solid #e3222e;font-weight:600;font-size:13px;padding:7px 13px;transition:.15s}
+.holden-ai-input-area{align-items:center;padding:10px 12px 14px;background:#fff;border:0;gap:10px}
+.holden-ai-input-area input{border:1.5px solid #dbe2ee;background:#f4f6fb;padding:13px 18px;border-radius:999px;transition:.15s}
+.holden-ai-input-area input:focus{background:#fff;border-color:#e3222e;box-shadow:0 0 0 4px rgba(227,34,46,.12)}
+.holden-ai-input-area .holden-ai-send{flex:none;width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#f0303c,#d4151f);box-shadow:0 6px 14px rgba(227,34,46,.35);transition:.15s}
+.holden-ai-send svg{width:22px;height:22px;color:#fff;transform:translateX(1px)}
+.holden-ai-send:hover{transform:scale(1.08)}
+.holden-ai-leave{position:absolute;inset:0;z-index:5;display:grid;place-items:center;padding:24px;background:rgba(10,22,48,.62);backdrop-filter:blur(4px);animation:hpop .2s both}
+.holden-ai-leave[hidden]{display:none}
+.holden-ai-leave>div{width:100%;padding:24px;background:#fff;border-radius:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.holden-ai-leave strong{font:800 20px Inter,system-ui,sans-serif;color:#102542}
+.holden-ai-leave p{margin:6px 0 16px;color:#56627a;font-size:14px}
+.holden-ai-leave .holden-ai-actions{justify-content:center;margin:0}
+@media(max-width:760px){
+ .holden-ai-panel{right:8px;left:8px;width:auto;bottom:64px;height:calc(100vh - 84px);height:calc(100dvh - 84px);border-radius:22px}
+ .holden-ai-leavebtn{padding:6px 10px}
+}
+@media(prefers-reduced-motion:reduce){.holden-ai-panel,.holden-ai-msg,.holden-ai-avatar i{transition:none;animation:none}}
