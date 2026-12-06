@@ -266,3 +266,4 @@
  .holden-ai-leavebtn{padding:6px 10px}
 }
 @media(prefers-reduced-motion:reduce){.holden-ai-panel,.holden-ai-msg,.holden-ai-avatar i{transition:none;animation:none}}
+.holden-ai-messages.restoring *{animation:none!important}.holden-ai-messages.restoring{scroll-behavior:auto}

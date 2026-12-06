@@ -14,7 +14,7 @@
     var box = el('div', 'holden-ai-actions');
     list.forEach(function (a) {
       var b = el(a.href ? 'a' : 'button', a.main ? 'main' : '', a.label);
-      if (a.href) b.href = a.href; else { b.type = 'button'; b.onclick = a.run }
+      if (a.href) b.href = a.href; else { b.type = 'button'; if (a.bk !== undefined) b.setAttribute('data-bk', a.bk); else b.onclick = a.run }
       box.appendChild(b);
     });
     log.appendChild(box);
@@ -23,7 +23,7 @@
     if (window.HoldenBooking) window.HoldenBooking.open(key);
     else location.href = 'contact.html';
   }
-  function bookBtn(key, label) { return { label: label || 'Schedule Service', main: true, run: function () { book(key) } } }
+  function bookBtn(key, label) { return { label: label || 'Schedule Service', main: true, bk: key || '', run: function () { book(key) } } }
   var callBtn = { label: 'Call ' + H.phone, href: H.tel };
   var textBtn = { label: 'Send a Text', href: H.sms };
   function cat(key) { return H.categories.filter(function (c) { return c.key === key })[0] }
@@ -31,9 +31,8 @@
   function cards() {
     var row = el('div', 'holden-ai-cards');
     H.categories.forEach(function (c) {
-      var b = el('button'); b.type = 'button';
+      var b = el('button'); b.type = 'button'; b.setAttribute('data-cat', c.key);
       var i = el('img'); i.src = c.image.replace('images/', 'images/chat-'); i.alt = ''; b.appendChild(i); b.appendChild(el('span', '', c.name));
-      b.onclick = function () { ask(c.name, function () { showPrices(c.key) }) };
       row.appendChild(b);
     });
     log.appendChild(row);
@@ -204,6 +203,26 @@
     }, { passive: false });
     new MutationObserver(function () { lock(panel.classList.contains('open')); }).observe(panel, { attributes: true, attributeFilter: ['class'] });
 
+    /* ---- keep the chat when the customer moves to another page ---- */
+    var KEY = 'holdenChat', TTL = 6 * 3600 * 1000, saveTimer;
+    function save(extra) {
+      try {
+        if (!log.children.length) { localStorage.removeItem(KEY); return; }
+        var c = log.cloneNode(true); var ty = c.querySelector('.holden-ai-typing'); if (ty) ty.remove();
+        localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), html: c.innerHTML, chat: chat, open: panel.classList.contains('open'), top: log.scrollTop }));
+      } catch (e) {}
+    }
+    function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 150); }
+    new MutationObserver(saveSoon).observe(log, { childList: true, subtree: true });
+    new MutationObserver(saveSoon).observe(panel, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('pagehide', save);
+    log.addEventListener('scroll', saveSoon, { passive: true });
+    log.addEventListener('click', function (e) {
+      var bk = e.target.closest('[data-bk]'), ct = e.target.closest('[data-cat]');
+      if (bk) book(bk.getAttribute('data-bk') || undefined);
+      else if (ct) { var k = ct.getAttribute('data-cat'); ask(cat(k).name, function () { showPrices(k); }); }
+    });
+
     var leave = panel.querySelector('.holden-ai-leave');
     function openChat() {
       panel.classList.add('open'); toggle.classList.add('hidden');
@@ -214,7 +233,7 @@
       setTimeout(function () { input.focus({ preventScroll: true }); }, 250);
     }
     function minimize() { leave.hidden = true; panel.classList.remove('open'); toggle.classList.remove('hidden'); toggle.focus({ preventScroll: true }); }
-    function reset() { log.textContent = ''; chat = []; busy = false; input.value = ''; leave.hidden = true; }
+    function reset() { log.textContent = ''; chat = []; busy = false; input.value = ''; leave.hidden = true; try { localStorage.removeItem(KEY); } catch (e) {} }
     toggle.onclick = openChat;
     panel.querySelector('.holden-ai-close').onclick = minimize;
     panel.querySelector('.holden-ai-leavebtn').onclick = function () { leave.hidden = false; };
@@ -228,6 +247,18 @@
     }
     panel.querySelector('.holden-ai-send').onclick = send;
     input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send(); });
+
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (s && Date.now() - s.t < TTL && s.html) {
+        log.classList.add('restoring'); log.innerHTML = s.html; chat = s.chat || [];
+        if (s.open) { panel.classList.add('open'); toggle.classList.add('hidden'); }
+        log.scrollTop = s.top || log.scrollHeight;
+        setTimeout(function () { log.classList.remove('restoring'); }, 400);
+        var last = chat[chat.length - 1];
+        if (last && last.role === 'user') { chat.pop(); aiAsk(last.content); }
+      } else localStorage.removeItem(KEY);
+    } catch (e) {}
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createWidget);
