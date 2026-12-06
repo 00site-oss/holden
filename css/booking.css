@@ -26,3 +26,11 @@ body.booking-open .holden-ai-toggle,body.booking-open .holden-ai-panel{display:n
 @media(max-width:420px){.banner img{width:110px}.modal{padding:16px}}
 .chip .price b{font-size:20px}
 @media(max-width:420px){.chip img{display:none}.chip .price b{font-size:18px}}
+.back{display:none}
+.confirm{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:20px;pointer-events:none}
+.confirm[hidden]{display:none}
+.confirm>div{pointer-events:auto;width:min(340px,100%);padding:24px;background:#fff;border-radius:16px;text-align:center;border-top:5px solid #e3222e;box-shadow:0 24px 60px rgba(10,22,48,.45);animation:cfpop .18s ease-out}
+.confirm strong{display:block;font:800 26px 'Barlow Condensed',Arial,sans-serif;text-transform:uppercase;color:#14224a}
+.confirm p{margin:6px 0 18px;color:#56606c}
+.confirm>div>div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@keyframes cfpop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}

@@ -18,7 +18,7 @@
     return p;
   }
   function go(n) {
-    step = n;
+    step = n; var cf = document.querySelector('.confirm'); if (cf) cf.hidden = true;
     document.querySelectorAll('.step').forEach(function (s) { s.classList.toggle('active', +s.dataset.step === n) });
     $('progress').style.width = n * 25 + '%'; $('modal').scrollTop = 0;
   }
@@ -83,7 +83,7 @@
   function reset() { cart = []; $('form').reset(); $('thumbs').textContent = ''; drawCart(); go(1) }
   function close() {
     $('overlay').classList.remove('open'); document.body.classList.remove('booking-open'); document.body.style.overflow = '';
-    if (step === 4) reset();
+    reset();
     if (lastFocus) lastFocus.focus();
   }
   window.HoldenBooking = { open: open };
@@ -96,9 +96,25 @@
     });
   });
   document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.go) }) });
-  $('close').onclick = $('done').onclick = close;
-  $('overlay').addEventListener('click', function (e) { if (e.target === this) close() });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('overlay').classList.contains('open')) close() });
+  /* closing: X goes back to the main list; clicking outside (or Esc) closes, asking first if the customer has started */
+  var ask = el('div', 'confirm'); ask.hidden = true;
+  ask.innerHTML = '<div role="alertdialog" aria-labelledby="askT"><strong id="askT">Are you sure?</strong><p>Your booking has not been sent yet.</p><div><button type="button" class="btn btn-blue" id="askNo">No, continue</button><button type="button" class="btn btn-line" id="askYes">Yes, close</button></div></div>';
+  $('overlay').appendChild(ask);
+  function askOff() { ask.hidden = true }
+  function started() {
+    var f = $('form'), typed = Array.from(f.elements).some(function (i) { return i.name && !/^(state|)$/.test(i.name) && i.type !== 'file' && i.type !== 'submit' && i.type !== 'button' && String(i.value).trim() });
+    return step === 2 || step === 3 || cart.length > 0 || typed;
+  }
+  function tryClose() {
+    if (step === 4 || !ask.hidden || !started()) { askOff(); close(); return }
+    ask.hidden = false; $('askNo').focus();
+  }
+  $('close').onclick = function () { askOff(); if (step === 2 || step === 3) go(1); else tryClose() };
+  $('done').onclick = function () { askOff(); close() };
+  $('askNo').onclick = function () { askOff(); $('close').focus() };
+  $('askYes').onclick = function () { askOff(); close() };
+  $('overlay').addEventListener('click', function (e) { if (e.target === this) tryClose() });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && $('overlay').classList.contains('open')) tryClose() });
   $('modal').addEventListener('touchstart', function (e) { startX = e.touches[0].clientX }, { passive: true });
   $('modal').addEventListener('touchend', function (e) { if (step === 4 && startX !== null && e.changedTouches[0].clientX - startX > 80) close() });
 
