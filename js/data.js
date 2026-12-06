@@ -25,6 +25,10 @@ window.HOLDEN = {
       { name: 'Heat Pump Tune-Up', price: 89, desc: 'Seasonal maintenance for heat pump performance.' },
       { name: 'A/C & Heat Pump Tune-Up', price: 179, desc: 'Dual-system tune-up.' },
       { name: 'New Heat Pump Installation – Estimate', price: 0, desc: 'Free on-site estimate, no obligation. Up to $500 repair credit with a new system install.' } ] },
+    { key: 'minisplit', name: 'Mini Split', image: 'images/minisplit.svg', page: 'mini-splits.html', services: [
+      { name: 'Mini Split Diagnostic', price: 89, desc: 'Expert evaluation of your ductless system.' },
+      { name: 'Mini Split Tune-Up', price: 89, desc: 'Cleaning and seasonal maintenance for ductless units.' },
+      { name: 'New Mini Split Installation – Estimate', price: 0, desc: 'Free on-site estimate, no obligation. Up to $500 repair credit with a new system install.' } ] },
     { key: 'commercial', name: 'Commercial HVAC', image: 'images/commercial.svg', page: 'heating-cooling.html', services: [
       { name: 'Commercial System Diagnostic', price: 149, desc: 'Diagnostic for light commercial HVAC equipment.' },
       { name: 'Commercial Maintenance Visit', price: 179, desc: 'Scheduled maintenance for commercial systems.' } ] },

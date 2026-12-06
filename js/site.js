@@ -89,10 +89,10 @@
   window.HoldenBooking = { open: open };
 
   /* repair pages and offer cards open straight on the matching list */
-  var pageKey = { 'ac-repair': 'ac', 'furnace-repair': 'furnace', 'heat-pump-repair': 'heatpump' }[location.pathname.split('/').pop().replace('.html', '')];
+  var pageKey = { 'ac-repair': 'ac', 'furnace-repair': 'furnace', 'heat-pump-repair': 'heatpump', 'mini-splits': 'minisplit', 'commercial-hvac': 'commercial', 'tune-up-maintenance': 'plan' }[location.pathname.split('/').pop().replace('.html', '')];
   document.querySelectorAll('[data-book]').forEach(function (b) {
     b.addEventListener('click', function () {
-      open(b.classList.contains('deal') ? 'plan' : cart.length ? null : pageKey);
+      open(b.classList.contains('deal') ? 'plan' : cart.length ? null : (b.dataset.book || pageKey));
     });
   });
   document.querySelectorAll('[data-go]').forEach(function (b) { b.addEventListener('click', function () { go(+b.dataset.go) }) });

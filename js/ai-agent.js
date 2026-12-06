@@ -61,12 +61,13 @@
       actions([bookBtn('plan', 'Claim an Offer'), callBtn]);
     },
     services: function () {
-      say('<strong>What we do</strong><br>• ' + link('furnace-repair.html', 'Furnace repair &amp; service') + '<br>• ' + link('ac-repair.html', 'Air conditioning repair') + '<br>• ' + link('heat-pump-repair.html', 'Heat pump service') + '<br>• New system installation<br>• Seasonal tune-ups<br>• ' + link('heating-cooling.html#air-quality', 'Indoor air quality') + '<br>• Commercial HVAC<br>We also provide plumbing and electrical services. ' + link('services.html', 'All services'));
+      say('<strong>What we do</strong><br>• ' + link('furnace-repair.html', 'Furnace repair &amp; service') + '<br>• ' + link('ac-repair.html', 'Air conditioning repair') + '<br>• ' + link('heat-pump-repair.html', 'Heat pump service') + '<br>• ' + link('mini-splits.html', 'Mini splits') + '<br>• New system installation<br>• Seasonal tune-ups<br>• ' + link('heating-cooling.html#air-quality', 'Indoor air quality') + '<br>• ' + link('commercial-hvac.html', 'Commercial HVAC') + '<br>We also provide plumbing and electrical services. ' + link('services.html', 'All services'));
       cards();
     },
     furnace: function () { say('No heat, blower not running, or a burning smell? We find the actual fault (pressure switch, inducer, condensate drain, ignition) and tell you the price before we start. We service all major gas and high-efficiency furnaces. If something smells like it is burning, turn the system off.'); showPrices('furnace') },
     ac: function () { say("Warm air, ice on the coil, or a unit that won't start? We diagnose it on the first visit and give you a fixed price before any work. All major brands."); showPrices('ac') },
     heatpump: function () { say('Inverter heat pumps throw error codes for a reason. We read them, test the system and fix the cause, not just reset the fault. All major brands.'); showPrices('heatpump') },
+    minisplit: function () { say('Ductless mini splits heat and cool a room or a whole home without ductwork. We handle diagnostics, tune-ups and new installs, all major brands. ' + link('mini-splits.html', 'Mini splits page')); showPrices('minisplit') },
     commercial: function () { showPrices('commercial') },
     air: function () { say('We offer whole-home air filtration, purification and humidity control for healthier indoor air.'); showPrices('air') },
     tuneup: function () { say('Seasonal tune-ups improve efficiency, extend equipment life and reduce the chance of mid-season breakdowns.'); showPrices('plan') },
@@ -92,6 +93,7 @@
   var intents = [
     ['gas', /smell.*gas|gas (smell|leak)|carbon monoxide|\bco (alarm|detector)/],
     ['noheat', /no heat|not heating|cold house|house is cold|won'?t heat/],
+    ['minisplit', /mini ?-?split|ductless/],
     ['heatpump', /heat ?pump/],
     ['furnace', /furnace|heater|boiler|burning smell|pilot|ignit/],
     ['commercial', /commercial|business|office/],
@@ -144,7 +146,7 @@
     var old = log.querySelector('.holden-ai-typing'); if (old) old.remove();
     if (on) { var d = el('div', 'holden-ai-msg bot holden-ai-typing'); d.innerHTML = '<span></span><span></span><span></span>'; log.appendChild(d); log.scrollTop = log.scrollHeight; }
   }
-  var keyOf = { ac: 1, furnace: 1, heatpump: 1, commercial: 1, air: 1, plan: 1 };
+  var keyOf = { ac: 1, furnace: 1, heatpump: 1, minisplit: 1, commercial: 1, air: 1, plan: 1 };
   function aiAsk(text) {
     chat.push({ role: 'user', content: text }); busy = true; typing(true);
     var t0 = Date.now(), ctl = new AbortController(), to = setTimeout(function () { ctl.abort(); }, 25000);
