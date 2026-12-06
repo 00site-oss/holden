@@ -1,337 +1,162 @@
+/* Anna – Holden virtual assistant. Guided answers built from the website; prices come from js/data.js */
 (function () {
   'use strict';
+  var H = window.HOLDEN;
+  if (!H) return;
+  var panel, log, quick, input;
 
-  const PHONE = '971-677-0201';
-  const PHONE_LINK = 'tel:+19716770201';
-  const EMAIL = 'support@callholden.com';
-  const LOGO = 'logo-circle.png';
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e }
+  function scrollTo(node) { log.scrollTop = node.offsetTop - log.offsetTop - 8 }
+  function say(html) { var d = el('div', 'holden-ai-msg bot'); d.innerHTML = html; log.appendChild(d); return d }
+  function link(href, text) { return '<a href="' + href + '">' + text + '</a>' }
+  function call() { return link(H.tel, H.phone) }
+  function actions(list) {
+    var box = el('div', 'holden-ai-actions');
+    list.forEach(function (a) {
+      var b = el(a.href ? 'a' : 'button', a.main ? 'main' : '', a.label);
+      if (a.href) b.href = a.href; else { b.type = 'button'; b.onclick = a.run }
+      box.appendChild(b);
+    });
+    log.appendChild(box);
+  }
+  function book(key) {
+    if (window.HoldenBooking) window.HoldenBooking.open(key);
+    else location.href = 'contact.html';
+  }
+  function bookBtn(key, label) { return { label: label || 'Schedule Service', main: true, run: function () { book(key) } } }
+  var callBtn = { label: 'Call ' + H.phone, href: H.tel };
+  var textBtn = { label: 'Send a Text', href: H.sms };
+  function cat(key) { return H.categories.filter(function (c) { return c.key === key })[0] }
 
-  const knowledge = {
-    services: [
-      { name: 'Heating & Cooling Repair', desc: 'Fast diagnostics and expert repair for gas furnaces, heat pumps, and air conditioning systems of all major brands.', page: 'heating-cooling.html' },
-      { name: 'System Tune-Up & Maintenance', desc: 'Seasonal maintenance that improves efficiency, lowers energy bills, and helps prevent unexpected breakdowns. Special $89 offer.', page: 'offers.html' },
-      { name: 'New System Installation', desc: 'Professional removal of old equipment and precision installation of high-efficiency heating and cooling systems.', page: 'heating-cooling.html' },
-      { name: 'Indoor Air Quality', desc: 'Advanced filtration and purification solutions that reduce dust, allergens, and airborne contaminants.', page: 'services.html' },
-      { name: 'AC Repair', desc: 'Same-day air conditioning repair and diagnostics.', page: 'ac-repair.html' },
-      { name: 'Furnace Repair', desc: 'Expert gas furnace repair and safety inspections.', page: 'furnace-repair.html' },
-      { name: 'Heat Pump Repair', desc: 'Heat pump diagnostics, repair, and maintenance.', page: 'heat-pump-repair.html' }
-    ],
-    areas: 'Portland, Beaverton, Hillsboro, and surrounding metro areas in Oregon.',
-    license: 'CCB #253995',
-    hours: 'Same-day service available. Call anytime for emergency HVAC help.'
+  function cards() {
+    var row = el('div', 'holden-ai-cards');
+    H.categories.forEach(function (c) {
+      var b = el('button'); b.type = 'button';
+      var i = el('img'); i.src = c.image; i.alt = ''; b.appendChild(i); b.appendChild(el('span', '', c.name));
+      b.onclick = function () { ask(c.name, function () { showPrices(c.key) }) };
+      row.appendChild(b);
+    });
+    log.appendChild(row);
+  }
+  function showPrices(key) {
+    var c = cat(key);
+    var html = '<img class="holden-ai-pic" src="' + c.image + '" alt=""><strong>' + c.name + '</strong><ul>';
+    c.services.forEach(function (s) {
+      html += '<li><span>' + s.name + '</span><b>' + (s.was ? '<s>$' + s.was + '</s> ' : '') + H.priceText(s) + '</b></li>';
+    });
+    say(html + '</ul>' + link(c.page, 'Read more on this page'));
+    actions([bookBtn(key, 'Book ' + (key === 'plan' ? 'an Offer' : c.name)), callBtn]);
+  }
+
+  var topics = {
+    prices: function () { say('Pick a system to see its prices. Repairs, parts and new equipment are priced separately, and we tell you the price before work starts.'); cards() },
+    offers: function () {
+      say('<strong>Current offers</strong><ul><li><span>On-site estimate (no obligation)</span><b>Free</b></li><li><span>Tune-up &amp; maintenance</span><b>$89</b></li><li><span>Diagnostic</span><b>$89</b></li><li><span>One-year service plan (2 visits)</span><b>$165</b></li><li><span>Repair credit with new system install</span><b>Up to $500</b></li></ul><strong>Limited time:</strong> A/C, furnace &amp; heat pump professional maintenance <b>$89</b> (regularly $179).<br>Mention the offer when you call or book. ' + link('offers.html', 'See offers page'));
+      actions([bookBtn('plan', 'Claim an Offer'), callBtn]);
+    },
+    services: function () {
+      say('<strong>What we do</strong><br>• ' + link('furnace-repair.html', 'Furnace repair &amp; service') + '<br>• ' + link('ac-repair.html', 'Air conditioning repair') + '<br>• ' + link('heat-pump-repair.html', 'Heat pump service') + '<br>• New system installation<br>• Seasonal tune-ups<br>• ' + link('heating-cooling.html#air-quality', 'Indoor air quality') + '<br>• Commercial HVAC<br>We also provide plumbing and electrical services. ' + link('services.html', 'All services'));
+      cards();
+    },
+    furnace: function () { say('No heat, blower not running, or a burning smell? We find the actual fault (pressure switch, inducer, condensate drain, ignition) and tell you the price before we start. We service all major gas and high-efficiency furnaces. If something smells like it is burning, turn the system off.'); showPrices('furnace') },
+    ac: function () { say("Warm air, ice on the coil, or a unit that won't start? We diagnose it on the first visit and give you a fixed price before any work. All major brands."); showPrices('ac') },
+    heatpump: function () { say('Inverter heat pumps throw error codes for a reason. We read them, test the system and fix the cause, not just reset the fault. All major brands.'); showPrices('heatpump') },
+    commercial: function () { showPrices('commercial') },
+    air: function () { say('We offer whole-home air filtration, purification and humidity control for healthier indoor air.'); showPrices('air') },
+    tuneup: function () { say('Seasonal tune-ups improve efficiency, extend equipment life and reduce the chance of mid-season breakdowns.'); showPrices('plan') },
+    install: function () { say('We handle load calculation, equipment selection and installation of high-efficiency furnaces, air conditioners and heat pumps. The on-site estimate is <b>free</b>, and there is up to a <b>$500 repair credit</b> with a new system install. Which system?'); cards() },
+    noheat: function () { say('Sorry you are without heat. Do you have a furnace or a heat pump? A diagnostic is <b>$89</b>. For the fastest help, call ' + call() + '.'); actions([bookBtn('furnace', 'Furnace'), bookBtn('heatpump', 'Heat Pump'), callBtn]) },
+    gas: function () { say('<strong>Safety first.</strong> If you smell gas or a carbon monoxide alarm is sounding, leave the home now. Do not use switches or flames. From outside, call <a href="tel:911">911</a> or your gas utility. Call us after you are safe.') },
+    hours: function () { say('<strong>Hours</strong><br>' + H.hours.join('<br>') + '<br>Same-day appointments are available in most of our service areas.'); actions([bookBtn(), callBtn]) },
+    areas: function () {
+      var s = '';
+      Object.keys(H.areas).forEach(function (k) { s += '<strong>' + k + '</strong><br>' + H.areas[k].join(', ') + '<br><br>' });
+      say(s + "Don't see your city? Call " + call() + ' and we may still be able to help. ' + link('service-areas.html', 'Service areas page'));
+    },
+    financing: function () { say('Flexible financing is available, with options on qualifying installations.'); actions([{ label: 'Ask About Financing', main: true, href: 'contact.html' }, callBtn]) },
+    guarantee: function () { say('<strong>The Holden Standard</strong><br>✓ ' + H.guarantees.join('<br>✓ ') + '<br><br>We protect your floors, clean up, and give honest recommendations with no high-pressure sales.') },
+    license: function () { say('Holden is licensed, bonded and insured: <b>' + H.license + '</b>.') },
+    about: function () { say('Holden Heating and Cooling was built by people who believe skilled trades create better homes and stronger communities. We serve the Portland metro and mid-Willamette Valley with heating, cooling, plumbing and electrical services. ' + link('about.html', 'About our team')) },
+    trades: function () { say('Yes, we provide plumbing and electrical services too. Call ' + call() + ' to discuss your job.'); actions([callBtn, textBtn]) },
+    contact: function () { say('Call or text ' + call() + '<br>Email ' + link('mailto:' + H.email, H.email) + '<br>' + link('contact.html', 'Contact page')); actions([bookBtn(), callBtn, textBtn]) },
+    schedule: function () { say('Choose your system, pick a service, then add your details. Opening the booking form now.'); actions([bookBtn(null, 'Open Booking Form'), callBtn]); book() }
   };
 
-  const booking = {
-    issue: '',
-    name: '',
-    phone: '',
-    email: '',
-    address: '',
-    preferredTime: '',
-    notes: '',
-    step: 'issue' // issue → name → phone → email → address → time → verify → done
-  };
+  /* first match wins */
+  var intents = [
+    ['gas', /smell.*gas|gas (smell|leak)|carbon monoxide|\bco (alarm|detector)/],
+    ['noheat', /no heat|not heating|cold house|house is cold|won'?t heat/],
+    ['heatpump', /heat ?pump/],
+    ['furnace', /furnace|heater|boiler|burning smell|pilot|ignit/],
+    ['commercial', /commercial|business|office/],
+    ['ac', /\ba\/?c\b|air ?condition|not cooling|warm air|no cool|frozen|\bice\b/],
+    ['air', /air quality|filter|filtration|purif|humid|allerg|dust/],
+    ['financing', /financ|payment|monthly|loan|credit card/],
+    ['offers', /offer|special|deal|discount|coupon|promo/],
+    ['tuneup', /tune|maintenance|service plan|annual/],
+    ['install', /install|replace|new (system|unit)|estimate|quote/],
+    ['prices', /price|cost|how much|fee|rate|charge|diagnos/],
+    ['schedule', /book|schedul|appointment|come out|technician/],
+    ['hours', /hour|open|weekend|saturday|sunday|today|same.?day|emergency|when/],
+    ['areas', /area|where|location|serve|city|zip|near/],
+    ['guarantee', /guarantee|warranty|standard/],
+    ['license', /licen[sc]|ccb|insured|bonded/],
+    ['trades', /plumb|electric/],
+    ['about', /about|who are|company|team|\bbot\b|robot|human/],
+    ['contact', /contact|phone|call|email|text|number|speak|talk/],
+    ['services', /service|repair|help|broke|duct/]
+  ];
+
+  function reply(text) {
+    var q = text.toLowerCase().replace(/’/g, "'");
+    var hit = intents.filter(function (i) { return i[1].test(q) })[0];
+    var city = [].concat.apply([], Object.keys(H.areas).map(function (k) { return H.areas[k] }))
+      .filter(function (c) { return q.indexOf(c.toLowerCase().replace('.', '')) > -1 || q.indexOf(c.toLowerCase()) > -1 })[0];
+    if (city && (!hit || hit[0] === 'areas' || hit[0] === 'services')) { say('Yes, we serve <b>' + city + '</b>.'); actions([bookBtn(), callBtn]); return }
+    /* price questions about one system go straight to its price list */
+    if (hit && /price|cost|how much|tune/.test(q) && cat(hit[0])) { showPrices(hit[0]); return }
+    if (hit) { topics[hit[0]](); return }
+    if (/^(hi|hello|hey|good (morning|afternoon|evening))\b/.test(q)) { say('Hello! What can I help you with?'); cards(); return }
+    if (/thank/.test(q)) { say("You're welcome!"); return }
+    say("I'm not sure about that one. Please call or text " + call() + ', or pick a topic below.');
+    actions([callBtn, textBtn, bookBtn()]);
+  }
+
+  /* shows the customer's message, answers, and scrolls to the start of the answer */
+  function ask(label, run) {
+    var mine = el('div', 'holden-ai-msg user', label);
+    log.appendChild(mine); run(); scrollTo(mine);
+  }
 
   function createWidget() {
-    const toggle = document.createElement('button');
-    toggle.className = 'holden-ai-toggle';
-    toggle.setAttribute('aria-label', 'Open Holden AI Assistant');
-    toggle.innerHTML = `
-      <img src="${LOGO}" alt="Holden Heating & Cooling" onerror="this.src='apple-touch-icon.png'">
-      <span class="holden-ai-toggle-text">Let's Chat</span>
-    `;
+    var toggle = el('button', 'holden-ai-toggle'); toggle.type = 'button';
+    toggle.setAttribute('aria-label', 'Open Holden assistant');
+    toggle.innerHTML = '<img src="logo-circle.png" alt=""><span class="holden-ai-toggle-text">Let\'s Chat</span>';
+    panel = el('div', 'holden-ai-panel');
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Holden assistant');
+    panel.innerHTML = '<div class="holden-ai-header"><img src="logo-circle.png" alt=""><div><h4>Anna · Holden Assistant</h4><p>Automated help · Call ' + H.phone + '</p></div><button type="button" class="holden-ai-close" aria-label="Close chat">&times;</button></div><div class="holden-ai-messages" aria-live="polite"></div><div class="holden-ai-quick"></div><div class="holden-ai-input-area"><input type="text" aria-label="Your question" placeholder="Ask about prices, hours, your city…" autocomplete="off"><button type="button">Send</button></div>';
+    document.body.appendChild(toggle); document.body.appendChild(panel);
+    log = panel.querySelector('.holden-ai-messages'); quick = panel.querySelector('.holden-ai-quick'); input = panel.querySelector('input');
 
-    const panel = document.createElement('div');
-    panel.className = 'holden-ai-panel';
-    panel.innerHTML = `
-      <div class="holden-ai-header">
-        <img src="${LOGO}" alt="Holden" onerror="this.src='apple-touch-icon.png'">
-        <div>
-          <h4>Anna · Holden Receptionist</h4>
-          <p>HVAC help • Call ${PHONE}</p>
-        </div>
-        <button class="holden-ai-close" aria-label="Close chat">&times;</button>
-      </div>
-      <div class="holden-ai-messages" id="aiMessages"></div>
-      <div class="holden-ai-quick" id="aiQuick"></div>
-      <div class="holden-ai-input-area">
-        <input type="text" id="aiInput" placeholder="Type your message..." autocomplete="off">
-        <button id="aiSend">Send</button>
-      </div>
-    `;
-
-    document.body.appendChild(toggle);
-    document.body.appendChild(panel);
-
-    const messagesEl = panel.querySelector('#aiMessages');
-    const quickEl = panel.querySelector('#aiQuick');
-    const inputEl = panel.querySelector('#aiInput');
-    const sendBtn = panel.querySelector('#aiSend');
-    const closeBtn = panel.querySelector('.holden-ai-close');
-
-    function addMessage(text, isUser = false) {
-      const div = document.createElement('div');
-      div.className = 'holden-ai-msg ' + (isUser ? 'user' : 'bot');
-      div.innerHTML = text;
-      messagesEl.appendChild(div);
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-    }
-
-    function addCallPrompt() {
-      addMessage(`📞 <strong>Need same-day service?</strong> Call <a href="${PHONE_LINK}">${PHONE}</a><br>Or email <a href="mailto:${EMAIL}">${EMAIL}</a>`);
-    }
-
-    function resetBooking() {
-      booking.issue = '';
-      booking.name = '';
-      booking.phone = '';
-      booking.email = '';
-      booking.address = '';
-      booking.preferredTime = '';
-      booking.notes = '';
-      booking.step = 'issue';
-    }
-
-    function nextPrompt() {
-      switch (booking.step) {
-        case 'issue':
-          return "Thank you for chatting with Holden Heating and Cooling. My name is Holly. How can I help you with your heating or cooling system today?";
-        case 'name':
-          return "Thank you for describing the issue. Could you please provide your first and last name?";
-        case 'phone':
-          return "What is the best phone number to reach you and send updates?";
-        case 'email':
-          return "And what is your email address so we can send you the service confirmation and details?";
-        case 'address':
-          return "Could you please provide the full service address, including the street address, unit or apartment number if applicable, city, state, and ZIP code?";
-        case 'time':
-          return "What day and time window works best for you to have our technician come out? Do you have any specific scheduling preferences or notes?";
-        case 'verify':
-          return "Is there anything else I can help you with today, or any additional notes for our technician?";
-        default:
-          return null;
-      }
-    }
-
-    function summarize() {
-      return `Here’s a quick summary of what I have:<br><br>
-        <strong>Issue:</strong> ${booking.issue || '—'}<br>
-        <strong>Name:</strong> ${booking.name || '—'}<br>
-        <strong>Phone:</strong> ${booking.phone || '—'}<br>
-        <strong>Email:</strong> ${booking.email || '—'}<br>
-        <strong>Address:</strong> ${booking.address || '—'}<br>
-        <strong>Preferred time:</strong> ${booking.preferredTime || '—'}<br>
-        ${booking.notes ? `<strong>Notes:</strong> ${booking.notes}<br>` : ''}
-        <br>We will send you an email confirmation with all the appointment details, as well as a text message to your phone number to confirm your booking.<br><br>
-        Thank you so much for calling Holden Heating and Cooling. Our team will be in touch with you right away. Have a wonderful day!`;
-    }
-
-    function isOregon(address) {
-      const a = address.toLowerCase();
-      return /\bor\b|\boregon\b/.test(a) && !/\bwa\b|\bwashington\b|\bca\b|\bcalifornia\b|\bid\b|\bidaho\b/.test(a);
-    }
-
-    function handleFAQ(q) {
-      if (/call|phone|number|contact/.test(q)) {
-        return `You can reach Holden Heating & Cooling right now at <strong><a href="${PHONE_LINK}">${PHONE}</a></strong>. We offer same-day service across the Portland metro.`;
-      }
-      if (/email|message|send|book|schedule|appointment/.test(q) && booking.step === 'issue') {
-        return `I’d be happy to help you schedule service. Let’s start with the issue.`;
-      }
-      if (/service|repair|tune|maintenance|install|air quality|hvac|ac |furnace|heat pump|what do you/.test(q)) {
-        let reply = `<strong>Our main services:</strong><br>`;
-        knowledge.services.forEach(s => {
-          reply += `• <strong>${s.name}</strong> — ${s.desc} <a href="${s.page}">Learn more</a><br>`;
-        });
-        reply += `<br>Current special: <strong>$89</strong> A/C, Furnace & Heat Pump Professional Maintenance.`;
-        return reply;
-      }
-      if (/price|cost|how much|offer|special|89|deal/.test(q)) {
-        return `We have a limited-time offer: <strong>$89</strong> for A/C, Furnace & Heat Pump Professional Maintenance (regularly $179).<br>Diagnostics start at $89. For exact pricing on repairs or installs, call us — every home is different.`;
-      }
-      if (/area|location|where|portland|beaverton|hillsboro|serve/.test(q)) {
-        return `We proudly serve <strong>${knowledge.areas}</strong><br>Licensed & bonded: ${knowledge.license}. We only service the state of Oregon.`;
-      }
-      if (/hour|open|same.day|emergency|today/.test(q)) {
-        return `${knowledge.hours}<br>For the fastest response, call <a href="${PHONE_LINK}">${PHONE}</a> now.`;
-      }
-      if (/logo|who are you|about|holden|anna/.test(q)) {
-        return `I’m Anna, the Holden Heating & Cooling virtual receptionist. We’re a trusted local HVAC team in Portland, OR (CCB #253995). We handle repair, maintenance, installation, and indoor air quality.`;
-      }
-      return null;
-    }
-
-    function processStep(text) {
-      const q = text.toLowerCase().trim();
-
-      // Handle interruptions / clarifying questions mid-flow
-      if (/what|how|why|can you|do you|interrupt|sorry|wait/.test(q) && booking.step !== 'issue' && booking.step !== 'done') {
-        addMessage("I'm sorry about that, I'm listening. Please go ahead.");
-        return;
-      }
-
-      switch (booking.step) {
-        case 'issue': {
-          const faq = handleFAQ(q);
-          if (faq && !text.includes('heat') && !text.includes('cool') && !text.includes('ac') && !text.includes('furnace') && text.length < 40) {
-            addMessage(faq);
-            addMessage(nextPrompt());
-            return;
-          }
-          booking.issue = text;
-          if (/no heat|not heating|no cool|not cooling|broke|broken|down|emergency|urgent|stress|help/.test(q)) {
-            addMessage("I understand, let's get this sorted out and help you right away.");
-          }
-          booking.step = 'name';
-          addMessage("Thank you. " + nextPrompt());
-          break;
-        }
-        case 'name': {
-          booking.name = text;
-          // Simple check for potentially complex names
-          if (/[^a-z\s\-']/i.test(text) || text.split(' ').length > 3 || text.length > 25) {
-            addMessage(`Let me make sure I have that spelled correctly: ${text}, is that right? If needed, please spell it out letter by letter.`);
-          } else {
-            addMessage(`Let me make sure I have that spelled correctly: ${text}, is that right?`);
-          }
-          booking.step = 'name_confirm';
-          break;
-        }
-        case 'name_confirm': {
-          if (/yes|yep|correct|right|ok|yeah|sure/.test(q)) {
-            booking.step = 'phone';
-            addMessage(nextPrompt());
-          } else {
-            booking.name = text;
-            addMessage(`Updated. Let me confirm: ${booking.name}, is that correct?`);
-          }
-          break;
-        }
-        case 'phone': {
-          booking.phone = text.replace(/\D/g, '').length >= 10 ? text : text;
-          booking.step = 'email';
-          addMessage(nextPrompt());
-          break;
-        }
-        case 'email': {
-          booking.email = text;
-          booking.step = 'address';
-          addMessage(nextPrompt());
-          break;
-        }
-        case 'address': {
-          if (!isOregon(text)) {
-            addMessage("I'm sorry, but we currently provide service exclusively within Oregon. We are unable to take jobs outside of the state.");
-            addMessage("If you have an Oregon address, please provide the full service address.");
-            return;
-          }
-          booking.address = text;
-          booking.step = 'time';
-          addMessage(nextPrompt());
-          break;
-        }
-        case 'time': {
-          booking.preferredTime = text;
-          booking.step = 'verify';
-          addMessage("Just to make sure we have everything complete...");
-          // Check for missing pieces
-          const missing = [];
-          if (!booking.issue) missing.push('a description of the issue');
-          if (!booking.name) missing.push('your full name');
-          if (!booking.phone) missing.push('your phone number');
-          if (!booking.email) missing.push('your email');
-          if (!booking.address) missing.push('the full service address');
-          if (missing.length) {
-            addMessage(`Could you also provide ${missing.join(', ')}?`);
-            return;
-          }
-          addMessage(nextPrompt());
-          break;
-        }
-        case 'verify': {
-          if (text && !/no|nothing|that's all|all good|nope/.test(q)) {
-            booking.notes = (booking.notes ? booking.notes + '; ' : '') + text;
-          }
-          addMessage(summarize());
-          booking.step = 'done';
-          addCallPrompt();
-          break;
-        }
-        case 'done': {
-          const faq = handleFAQ(q);
-          if (faq) {
-            addMessage(faq);
-          } else if (/start over|new|another|book again/.test(q)) {
-            resetBooking();
-            addMessage("Of course. Let's start a new request.");
-            addMessage(nextPrompt());
-          } else {
-            addMessage("Thank you! If you need anything else, just let me know, or call us at " + PHONE + ".");
-          }
-          break;
-        }
-        default:
-          addMessage("I’m here to help. " + (nextPrompt() || "How can I assist you today?"));
-      }
-    }
-
-    function handleUserMessage(text) {
-      if (!text) return;
-      addMessage(text, true);
-      inputEl.value = '';
-
-      // Simulate the measured pace
-      setTimeout(() => {
-        processStep(text);
-      }, 600);
-    }
-
-    function sendMessage() {
-      const text = inputEl.value.trim();
-      if (!text) return;
-      handleUserMessage(text);
-    }
-
-    // Quick buttons
-    const quicks = [
-      { label: 'Start Booking', q: 'I need service for my heating/cooling system' },
-      { label: 'Our Services', q: 'What services do you offer?' },
-      { label: '$89 Offer', q: 'Tell me about the $89 offer' },
-      { label: 'Call Now', q: 'What is your phone number?' },
-      { label: 'Service Areas', q: 'Where do you serve?' }
-    ];
-    quicks.forEach(item => {
-      const btn = document.createElement('button');
-      btn.textContent = item.label;
-      btn.onclick = () => {
-        if (item.label === 'Start Booking') {
-          resetBooking();
-          addMessage("I'd be happy to help you schedule service.");
-          addMessage(nextPrompt());
-        } else {
-          handleUserMessage(item.q);
-        }
-      };
-      quickEl.appendChild(btn);
+    [['Schedule Service', 'schedule'], ['Prices', 'prices'], ['Offers', 'offers'], ['Services', 'services'], ['Hours', 'hours'], ['Service Areas', 'areas'], ['Financing', 'financing'], ['Guarantee', 'guarantee'], ['Contact', 'contact']].forEach(function (x) {
+      var b = el('button', '', x[0]); b.type = 'button';
+      b.onclick = function () { ask(x[0], topics[x[1]]) };
+      quick.appendChild(b);
     });
 
-    // Events
-    toggle.onclick = () => {
+    toggle.onclick = function () {
       panel.classList.toggle('open');
-      if (panel.classList.contains('open') && messagesEl.children.length === 0) {
-        setTimeout(() => {
-          addMessage("Thank you for calling Holden Heating and Cooling. My name is Anna. How can I help you with your heating or cooling system today?");
-        }, 300);
+      if (panel.classList.contains('open') && !log.children.length) {
+        say("Hi, I'm Anna, Holden's automated assistant. Pick your system to see prices and book, or type a question.");
+        cards();
       }
     };
-    closeBtn.onclick = () => panel.classList.remove('open');
-    sendBtn.onclick = sendMessage;
-    inputEl.onkeypress = (e) => { if (e.key === 'Enter') sendMessage(); };
+    panel.querySelector('.holden-ai-close').onclick = function () { panel.classList.remove('open') };
+    function send() { var t = input.value.trim(); if (!t) return; input.value = ''; ask(t, function () { reply(t) }) }
+    panel.querySelector('.holden-ai-input-area button').onclick = send;
+    input.addEventListener('keydown', function (e) { if (e.key === 'Enter') send() });
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', createWidget);
-  } else {
-    createWidget();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createWidget);
+  else createWidget();
 })();

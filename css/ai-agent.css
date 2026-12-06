@@ -159,3 +159,26 @@
   .holden-ai-toggle img { width: 46px; height: 46px; }
   .holden-ai-toggle-text { font-size: 14px; }
 }
+
+/* cards, price lists and action buttons */
+.holden-ai-panel{height:min(640px,calc(100vh - 130px))}
+.holden-ai-messages>*{flex:none}
+.holden-ai-msg{max-width:92%}
+.holden-ai-msg ul{list-style:none;margin:8px 0;padding:0}
+.holden-ai-msg li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13.5px}
+.holden-ai-msg li b{white-space:nowrap;color:#0084c2}
+.holden-ai-msg li s{color:#8a94a3;font-weight:400}
+.holden-ai-pic{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:8px}
+.holden-ai-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.holden-ai-cards button{display:flex;flex-direction:column;padding:0 0 6px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;cursor:pointer;color:#102542;font:600 11.5px/1.2 Inter,system-ui,sans-serif}
+.holden-ai-cards button:hover{border-color:#00aeef}
+.holden-ai-cards img{width:100%;height:auto;margin-bottom:5px}
+.holden-ai-cards span{padding:0 3px}
+.holden-ai-actions{display:flex;flex-wrap:wrap;gap:6px}
+.holden-ai-actions>*{padding:8px 13px;border-radius:999px;border:1.5px solid #233866;background:#fff;color:#233866;font:700 13px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.holden-ai-actions>.main{background:#00aeef;border-color:#00aeef;color:#06131c}
+.holden-ai-quick{flex-wrap:nowrap;overflow-x:auto;padding:8px 12px}
+.holden-ai-quick button{flex:none}
+.holden-ai-input-area input{min-width:0;font-size:16px;width:auto;margin:0}
+@media(max-width:760px){.holden-ai-toggle{bottom:68px}.holden-ai-panel{bottom:136px;height:calc(100vh - 150px);height:calc(100dvh - 150px)}}
+.holden-ai-pic{height:96px;object-fit:contain;background:#f3f7fb}
