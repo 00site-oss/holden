@@ -124,25 +124,76 @@
   });
 
   function finish(title, text) { $('doneTitle').textContent = title; $('doneText').textContent = text; go(4) }
+
+  /* Hidden field: people never see or fill it, spam bots do (the CRM quietly ignores those). */
+  var trap = el('input'); trap.type = 'text'; trap.name = 'website'; trap.tabIndex = -1; trap.autocomplete = 'off';
+  trap.setAttribute('aria-hidden', 'true'); trap.style.cssText = 'position:absolute;left:-9999px;width:1px;height:1px;opacity:0';
+  $('form').appendChild(trap);
+
+  /* Remember ?offer=CODE and Google Ads ?utm_ tags from the link the customer arrived on. */
+  var KEEP = ['offer', 'utm_source', 'utm_campaign'];
+  function remembered(k) { try { return sessionStorage.getItem('holden_' + k) || '' } catch (e) { return '' } }
+  try { var qs = new URLSearchParams(location.search); KEEP.forEach(function (k) { if (qs.get(k)) sessionStorage.setItem('holden_' + k, qs.get(k)) }) } catch (e) {}
+
+  /* 1) Send to the Holden CRM: the office's phones get a notification right away. */
+  function sendToCrm(data, photoCount) {
+    if (!H.crm || !H.crm.url || !window.fetch) return Promise.reject(new Error('CRM off'));
+    var slugs = [], offer = '';
+    cart.forEach(function (x) { if (x.s.crm && slugs.indexOf(x.s.crm) < 0) slugs.push(x.s.crm); if (!offer && x.s.offer) offer = x.s.offer });
+    var body = {
+      first_name: data.first_name, last_name: data.last_name, phone: data.phone, email: data.email,
+      street: data.address, city: data.city, state: data.state, zip: data.zip, additional_info: data.notes,
+      services: slugs,
+      items: cart.map(function (x) { return { category: x.c.name, name: x.s.name, price: x.s.price } }),
+      listed_total: total(), photo_count: photoCount,
+      offer_code: offer || remembered('offer') || undefined,
+      utm_source: remembered('utm_source') || undefined, utm_campaign: remembered('utm_campaign') || undefined,
+      website: trap.value
+    };
+    var ctrl = window.AbortController ? new AbortController() : null, timer = ctrl && setTimeout(function () { ctrl.abort() }, 12000);
+    return fetch(H.crm.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) {
+        clearTimeout(timer);
+        return r.json().catch(function () { return {} }).then(function (j) { if (!r.ok) { j.status = r.status; throw j } return j });
+      }, function (err) { clearTimeout(timer); throw err });
+  }
+
+  /* 2) Email: copy to the owner when the CRM worked, or the backup when it didn't. */
+  function emailReady() { var k = H.emailjs; return !!(window.emailjs && k.publicKey && k.serviceId && k.templateId) }
+  function sendEmail(data) { var k = H.emailjs; return emailjs.send(k.serviceId, k.templateId, data, { publicKey: k.publicKey }) }
+  function emailFallback(data, photoNote) {
+    if (emailReady()) {
+      return sendEmail(data)
+        .then(function () { finish('Request sent!', "We'll contact you to confirm your appointment." + photoNote) })
+        .catch(function () { $('error').textContent = 'Your request did not send. Please try again or call ' + H.phone + '.' });
+    }
+    var body = Object.keys(data).map(function (n) { return n.replace('_', ' ') + ': ' + data[n] }).join('\n');
+    location.href = 'mailto:' + H.email + '?subject=' + encodeURIComponent('Service request') + '&body=' + encodeURIComponent(body);
+    finish('One more step', 'Press send in your email app to submit the request. If no email opened, call ' + H.phone + '.' + photoNote);
+  }
+
   $('form').addEventListener('submit', function (e) {
     e.preventDefault(); $('error').textContent = '';
     if (!cart.length) { go(1); return }
-    var data = {}; new FormData(this).forEach(function (v, k) { data[k] = v });
+    var data = {}; new FormData(this).forEach(function (v, k) { if (k !== 'website') data[k] = v });
     data.services = cart.map(function (x) { return x.c.name + ': ' + x.s.name + ' (' + H.priceText(x.s) + ')' }).join(', ');
     data.total = '$' + total() + (quoted() ? ' plus items to be quoted' : '');
-    var photoNote = $('photos').files.length ? ' Please text your photos to ' + H.phone + '.' : '';
-    var k = H.emailjs;
-    if (window.emailjs && k.publicKey && k.serviceId && k.templateId) {
-      $('submit').disabled = true;
-      emailjs.send(k.serviceId, k.templateId, data, { publicKey: k.publicKey })
-        .then(function () { finish('Request sent!', "We'll contact you to confirm your appointment." + photoNote) })
-        .catch(function () { $('error').textContent = 'Your request did not send. Please try again or call ' + H.phone + '.' })
-        .finally(function () { $('submit').disabled = false });
-    } else {
-      var body = Object.keys(data).map(function (n) { return n.replace('_', ' ') + ': ' + data[n] }).join('\n');
-      location.href = 'mailto:' + H.email + '?subject=' + encodeURIComponent('Service request') + '&body=' + encodeURIComponent(body);
-      finish('One more step', 'Press send in your email app to submit the request. If no email opened, call ' + H.phone + '.' + photoNote);
-    }
+    var photoCount = $('photos').files.length;
+    var photoNote = photoCount ? ' Please text your photos to ' + H.phone + '.' : '';
+    $('submit').disabled = true;
+    sendToCrm(data, photoCount)
+      .then(function () {
+        finish('Request sent!', "We'll contact you to confirm your appointment." + photoNote);
+        if (emailReady()) sendEmail(data).catch(function () {});   // optional email copy; the booking is already saved
+      })
+      .catch(function (err) {
+        if (err && err.missing) {   // the CRM says a field is empty: let the customer fix it
+          $('error').textContent = 'Please fill in: ' + err.missing.map(function (f) { return f === 'street' ? 'street address' : f.replace('_', ' ') }).join(', ') + '.';
+          return;
+        }
+        return emailFallback(data, photoNote);   // CRM unreachable: never lose the booking
+      })
+      .then(function () { $('submit').disabled = false });
   });
 
   var nav = $('siteNav'), toggle = $('navToggle');
