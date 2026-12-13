@@ -6,9 +6,9 @@ notification right away, and the booking appears under **Leads & Bookings**.
 ## What was changed
 | File | Change |
 |---|---|
-| `js/data.js` | `crm.url` (the CRM address), plus a `crm` service and optional `offer` code on each service |
+| `js/data.js` | `crm.url` (the CRM address, currently https://holden-crm.vercel.app/api/bookings), plus a `crm` service and optional `offer` code on each service |
 | `js/site.js` | The booking form sends to the CRM first. If the CRM can't be reached, it falls back to email (EmailJS, or the customer's email app), so no booking is lost |
-| all pages with the booking pop-up | `connect-src` in the Content-Security-Policy now allows `https://crm.callholden.com` |
+| all pages with the booking pop-up | `connect-src` in the Content-Security-Policy now allows `https://holden-crm.vercel.app` and `https://crm.callholden.com` |
 
 ## What the CRM receives
 Name, phone, email, address, notes, the exact items picked (with prices), the listed total, how many
@@ -16,7 +16,7 @@ photos the customer attached (they're asked to text them), the offer code (for e
 $89 special or `FREEEST` for free estimates), and any `?utm_source=` / `?utm_campaign=` tags from Google Ads links.
 
 ## Before this goes live
-1. The CRM must be online at `https://crm.callholden.com` (see the CRM's README).
+1. The CRM must be online at `https://holden-crm.vercel.app` (see the CRM README). To use `crm.callholden.com` later, change `crm.url` in `js/data.js`.
 2. On the CRM server, `ALLOWED_ORIGINS` must list the site's exact address(es):
    `https://callholden.com,https://www.callholden.com` (add any preview address you use too).
 3. Run the CRM migration `db/migrations/003_website_items.sql` once.

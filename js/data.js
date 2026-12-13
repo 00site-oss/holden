@@ -7,7 +7,7 @@ window.HOLDEN = {
 
   /* Holden CRM: every booking goes here first. Email (below) is the backup if the CRM can't be reached.
      Leave url empty to turn the CRM off and use email only. */
-  crm: { url: 'https://crm.callholden.com/api/bookings' },
+  crm: { url: 'https://holden-crm.vercel.app/api/bookings' },
 
   /* Paste your EmailJS keys here (one place for every page) */
   emailjs: { publicKey: '', serviceId: '', templateId: '' },
