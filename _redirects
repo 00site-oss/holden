@@ -2,3 +2,24 @@
 # Redirects
 /home / 301
 /index / 301
+
+# Pages merged into Services / Offers (Dec 2026) — permanent redirects keep old links and Google results working
+/heating-cooling  /services  301
+/heating-cooling.html  /services  301
+/ac-repair  /services  301
+/ac-repair.html  /services  301
+/furnace-repair  /services  301
+/furnace-repair.html  /services  301
+/heat-pump-repair  /services  301
+/heat-pump-repair.html  /services  301
+/mini-splits  /services  301
+/mini-splits.html  /services  301
+/commercial-hvac  /services  301
+/commercial-hvac.html  /services  301
+/services-showcase  /services  301
+/services-showcase.html  /services  301
+/tune-up-maintenance  /offers  301
+/tune-up-maintenance.html  /offers  301
+
+# One address per page
+/index.html  /  301

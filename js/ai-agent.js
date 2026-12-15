@@ -21,7 +21,7 @@
   }
   function book(key) {
     if (window.HoldenBooking) window.HoldenBooking.open(key);
-    else location.href = 'contact.html';
+    else location.href = '/contact';
   }
   function bookBtn(key, label) { return { label: label || 'Schedule Service', main: true, bk: key || '', run: function () { book(key) } } }
   var callBtn = { label: 'Call ' + H.phone, href: H.tel };
@@ -57,17 +57,17 @@
   var topics = {
     prices: function () { say('Pick a system to see its prices. Repairs, parts and new equipment are priced separately, and we tell you the price before work starts.'); cards(true) },
     offers: function () {
-      say('<strong>Current offers</strong><ul><li><span>On-site estimate (no obligation)</span><b>Free</b></li><li><span>Tune-up &amp; maintenance</span><b>$89</b></li><li><span>Diagnostic</span><b>$89</b></li><li><span>One-year service plan (2 visits)</span><b>$165</b></li><li><span>Repair credit with new system install</span><b>Up to $500</b></li></ul><strong>Limited time:</strong> A/C, furnace &amp; heat pump professional maintenance <b>$89</b> (regularly $179).<br>Mention the offer when you call or book. ' + link('offers.html', 'See offers page'));
+      say('<strong>Current offers</strong><ul><li><span>On-site estimate (no obligation)</span><b>Free</b></li><li><span>Tune-up &amp; maintenance</span><b>$89</b></li><li><span>Diagnostic</span><b>$89</b></li><li><span>One-year service plan (2 visits)</span><b>$165</b></li><li><span>Repair credit with new system install</span><b>Up to $500</b></li></ul><strong>Limited time:</strong> A/C, furnace &amp; heat pump professional maintenance <b>$89</b> (regularly $179).<br>Mention the offer when you call or book. ' + link('/offers', 'See offers page'));
       actions([bookBtn('plan', 'Claim an Offer'), callBtn]);
     },
     services: function () {
-      say('<strong>What we do</strong><br>• ' + link('furnace-repair.html', 'Furnace repair &amp; service') + '<br>• ' + link('ac-repair.html', 'Air conditioning repair') + '<br>• ' + link('heat-pump-repair.html', 'Heat pump service') + '<br>• ' + link('mini-splits.html', 'Mini splits') + '<br>• New system installation<br>• Seasonal tune-ups<br>• ' + link('heating-cooling.html#air-quality', 'Indoor air quality') + '<br>• ' + link('commercial-hvac.html', 'Commercial HVAC') + '<br>We also provide plumbing and electrical services. ' + link('services.html', 'All services'));
+      say('<strong>What we do</strong><br>• ' + link('/services', 'Furnace repair &amp; service') + '<br>• ' + link('/services', 'Air conditioning repair') + '<br>• ' + link('/services', 'Heat pump service') + '<br>• ' + link('/services', 'Mini splits') + '<br>• New system installation<br>• Seasonal tune-ups<br>• ' + link('/services#air-quality', 'Indoor air quality') + '<br>• ' + link('/services', 'Commercial HVAC') + '<br>We also provide plumbing and electrical services. ' + link('/services', 'All services'));
       cards();
     },
     furnace: function () { say('No heat, blower not running, or a burning smell? We find the actual fault (pressure switch, inducer, condensate drain, ignition) and tell you the price before we start. We service all major gas and high-efficiency furnaces. If something smells like it is burning, turn the system off.'); showPrices('furnace') },
     ac: function () { say("Warm air, ice on the coil, or a unit that won't start? We diagnose it on the first visit and give you a fixed price before any work. All major brands."); showPrices('ac') },
     heatpump: function () { say('Inverter heat pumps throw error codes for a reason. We read them, test the system and fix the cause, not just reset the fault. All major brands.'); showPrices('heatpump') },
-    minisplit: function () { say('Ductless mini splits heat and cool a room or a whole home without ductwork. We handle diagnostics, tune-ups and new installs, all major brands. ' + link('mini-splits.html', 'Mini splits page')); showPrices('minisplit') },
+    minisplit: function () { say('Ductless mini splits heat and cool a room or a whole home without ductwork. We handle diagnostics, tune-ups and new installs, all major brands. ' + link('/services', 'Mini splits page')); showPrices('minisplit') },
     commercial: function () { showPrices('commercial') },
     air: function () { say('We offer whole-home air filtration, purification and humidity control for healthier indoor air.'); showPrices('air') },
     tuneup: function () { say('Seasonal tune-ups improve efficiency, extend equipment life and reduce the chance of mid-season breakdowns.'); showPrices('plan') },
@@ -78,14 +78,14 @@
     areas: function () {
       var s = '';
       Object.keys(H.areas).forEach(function (k) { s += '<strong>' + k + '</strong><br>' + H.areas[k].join(', ') + '<br><br>' });
-      say(s + "Don't see your city? Call " + call() + ' and we may still be able to help. ' + link('service-areas.html', 'Service areas page'));
+      say(s + "Don't see your city? Call " + call() + ' and we may still be able to help. ' + link('/service-areas', 'Service areas page'));
     },
-    financing: function () { say('Flexible financing is available, with options on qualifying installations.'); actions([{ label: 'Ask About Financing', main: true, href: 'contact.html' }, callBtn]) },
+    financing: function () { say('Flexible financing is available, with options on qualifying installations.'); actions([{ label: 'Ask About Financing', main: true, href: '/contact' }, callBtn]) },
     guarantee: function () { say('<strong>The Holden Standard</strong><br>✓ ' + H.guarantees.join('<br>✓ ') + '<br><br>We protect your floors, clean up, and give honest recommendations with no high-pressure sales.') },
     license: function () { say('Holden is licensed, bonded and insured: <b>' + H.license + '</b>.') },
-    about: function () { say('Holden Heating and Cooling was built by people who believe skilled trades create better homes and stronger communities. We serve the Portland metro and mid-Willamette Valley with heating, cooling, plumbing and electrical services. ' + link('about.html', 'About our team')) },
+    about: function () { say('Holden Heating and Cooling was built by people who believe skilled trades create better homes and stronger communities. We serve the Portland metro and mid-Willamette Valley with heating, cooling, plumbing and electrical services. ' + link('/about', 'About our team')) },
     trades: function () { say('Yes, we provide plumbing and electrical services too. Call ' + call() + ' to discuss your job.'); actions([callBtn, textBtn]) },
-    contact: function () { say('Call or text ' + call() + '<br>Email ' + link('mailto:' + H.email, H.email) + '<br>' + link('contact.html', 'Contact page')); actions([bookBtn(), callBtn, textBtn]) },
+    contact: function () { say('Call or text ' + call() + '<br>Email ' + link('mailto:' + H.email, H.email) + '<br>' + link('/contact', 'Contact page')); actions([bookBtn(), callBtn, textBtn]) },
     schedule: function () { say('Happy to help you schedule. Tap the button when you are ready: choose your system, pick a service, then add your details.'); actions([bookBtn(null, 'Schedule Service'), callBtn]) }
   };
 
